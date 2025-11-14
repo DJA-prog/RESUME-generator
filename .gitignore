@@ -93,3 +93,4 @@ personal_*.json
 !sample_resume_data.json
 !sample_data.md
 venv
+sample_resume_data.json

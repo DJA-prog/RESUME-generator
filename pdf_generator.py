@@ -453,11 +453,39 @@ class ResumeGenerator:
                 date_range = f"{education['start_date']} – {education['end_date']}"
                 story.append(Paragraph(date_range, self.styles['EducationDate']))
             
+            # Year of study
+            if education.get('year_of_study'):
+                story.append(Paragraph(education['year_of_study'], self.styles['EducationDate']))
+            
             # Relevant courses
             if education['courses']:
                 story.append(Spacer(1, 2*mm))
                 for course in education['courses']:
                     story.append(Paragraph(f"• {course}", self.styles['BulletText']))
+        
+        # Personal Details Section
+        personal_details = resume_data.get('personal_details', {})
+        if personal_details and any(personal_details.values()):
+            story.append(Spacer(1, 8*mm))  # Space before section
+            story.append(Paragraph("<u>PERSONAL DETAILS</u>", self.styles['SectionHeading']))
+            story.append(Spacer(1, 3*mm))
+            
+            # ID Number
+            if personal_details.get('id_number'):
+                story.append(Paragraph(f"<b>ID Number:</b> {personal_details['id_number']}", self.styles['ObjectiveText']))
+            
+            # Passport Number
+            if personal_details.get('passport_number'):
+                story.append(Paragraph(f"<b>Passport:</b> {personal_details['passport_number']}", self.styles['ObjectiveText']))
+            
+            # Nationality
+            if personal_details.get('nationality'):
+                story.append(Paragraph(f"<b>Nationality:</b> {personal_details['nationality']}", self.styles['ObjectiveText']))
+            
+            # Languages
+            if personal_details.get('languages'):
+                languages_text = ", ".join(personal_details['languages'])
+                story.append(Paragraph(f"<b>Languages:</b> {languages_text}", self.styles['ObjectiveText']))
         
         # Build the PDF
         doc.build(story)

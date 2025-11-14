@@ -180,6 +180,76 @@ class ProjectWidget(QWidget):
         """Check if the essential fields are filled"""
         return self.project_name.text().strip()
 
+class PersonalDetailsWidget(QWidget):
+    """Widget for entering personal identification details"""
+    
+    def __init__(self):
+        super().__init__()
+        self.init_ui()
+    
+    def init_ui(self):
+        layout = QVBoxLayout()
+        
+        # ID Number
+        self.id_number = QLineEdit()
+        self.id_number.setPlaceholderText("e.g., 1234567890123")
+        
+        # Passport Number
+        self.passport_number = QLineEdit()
+        self.passport_number.setPlaceholderText("e.g., ABC123456")
+        
+        # Nationality
+        self.nationality = QLineEdit()
+        self.nationality.setPlaceholderText("e.g., South African, American, British")
+        
+        # Languages
+        self.languages = QTextEdit()
+        self.languages.setPlaceholderText("Enter languages you speak, one per line or separated by commas...")
+        self.languages.setMaximumHeight(80)
+        
+        # Add widgets to layout
+        layout.addWidget(QLabel("ID Number:"))
+        layout.addWidget(self.id_number)
+        layout.addWidget(QLabel("Passport Number:"))
+        layout.addWidget(self.passport_number)
+        layout.addWidget(QLabel("Nationality:"))
+        layout.addWidget(self.nationality)
+        layout.addWidget(QLabel("Languages:"))
+        layout.addWidget(self.languages)
+        
+        self.setLayout(layout)
+    
+    def set_data(self, data):
+        """Populate the personal details widget with data"""
+        if not data:
+            return
+        
+        self.id_number.setText(data.get('id_number', ''))
+        self.passport_number.setText(data.get('passport_number', ''))
+        self.nationality.setText(data.get('nationality', ''))
+        
+        # Set languages as newline-separated text
+        languages_text = '\n'.join(data.get('languages', []))
+        self.languages.setPlainText(languages_text)
+    
+    def get_data(self):
+        """Return the personal details data as a dictionary"""
+        # Parse languages from text (support both comma-separated and newline-separated)
+        languages_text = self.languages.toPlainText().strip()
+        if ',' in languages_text and '\n' not in languages_text:
+            # Comma-separated
+            languages = [lang.strip() for lang in languages_text.split(',') if lang.strip()]
+        else:
+            # Newline-separated
+            languages = [lang.strip() for lang in languages_text.split('\n') if lang.strip()]
+        
+        return {
+            'id_number': self.id_number.text().strip(),
+            'passport_number': self.passport_number.text().strip(),
+            'nationality': self.nationality.text().strip(),
+            'languages': languages
+        }
+
 class EducationWidget(QWidget):
     """Widget for entering education information"""
     
@@ -209,6 +279,10 @@ class EducationWidget(QWidget):
         date_layout.addWidget(QLabel("To:"))
         date_layout.addWidget(self.end_date)
         
+        # Year of Study
+        self.year_of_study = QLineEdit()
+        self.year_of_study.setPlaceholderText("e.g., 3rd Year, Final Year, Graduated")
+        
         # Relevant Courses
         self.courses = QTextEdit()
         self.courses.setPlaceholderText("Enter relevant courses, one per line...")
@@ -220,6 +294,8 @@ class EducationWidget(QWidget):
         layout.addWidget(QLabel("Institution:"))
         layout.addWidget(self.institution)
         layout.addLayout(date_layout)
+        layout.addWidget(QLabel("Year of Study:"))
+        layout.addWidget(self.year_of_study)
         layout.addWidget(QLabel("Relevant Courses (one per line):"))
         layout.addWidget(self.courses)
         
@@ -234,6 +310,7 @@ class EducationWidget(QWidget):
         self.institution.setText(data.get('institution', ''))
         self.start_date.setText(data.get('start_date', ''))
         self.end_date.setText(data.get('end_date', ''))
+        self.year_of_study.setText(data.get('year_of_study', ''))
         
         # Set courses as newline-separated text
         courses_text = '\n'.join(data.get('courses', []))
@@ -246,6 +323,7 @@ class EducationWidget(QWidget):
             'institution': self.institution.text().strip(),
             'start_date': self.start_date.text().strip(),
             'end_date': self.end_date.text().strip(),
+            'year_of_study': self.year_of_study.text().strip(),
             'courses': [line.strip() for line in self.courses.toPlainText().split('\n') if line.strip()]
         }
     
@@ -389,6 +467,14 @@ class ResumeGeneratorApp(QMainWindow):
         education_layout.addWidget(self.education)
         education_group.setLayout(education_layout)
         
+        # Personal Details Section
+        personal_details_group = QGroupBox("Personal Details")
+        personal_details_layout = QVBoxLayout()
+        
+        self.personal_details = PersonalDetailsWidget()
+        personal_details_layout.addWidget(self.personal_details)
+        personal_details_group.setLayout(personal_details_layout)
+        
         # Generate PDF Button
         generate_btn = QPushButton("Generate PDF Resume")
         generate_btn.clicked.connect(self.generate_pdf)
@@ -417,6 +503,7 @@ class ResumeGeneratorApp(QMainWindow):
         main_layout.addWidget(work_exp_group)
         main_layout.addWidget(projects_group)
         main_layout.addWidget(education_group)
+        main_layout.addWidget(personal_details_group)
         main_layout.addWidget(generate_btn)
         
         content_widget.setLayout(main_layout)
@@ -568,7 +655,14 @@ class ResumeGeneratorApp(QMainWindow):
         self.education.institution.clear()
         self.education.start_date.clear()
         self.education.end_date.clear()
+        self.education.year_of_study.clear()
         self.education.courses.clear()
+        
+        # Clear personal details
+        self.personal_details.id_number.clear()
+        self.personal_details.passport_number.clear()
+        self.personal_details.nationality.clear()
+        self.personal_details.languages.clear()
         
         # Remove all but first work experience and project widgets
         while len(self.work_experience_widgets) > 1:
@@ -627,6 +721,10 @@ class ResumeGeneratorApp(QMainWindow):
         # Populate education
         education_data = resume_data.get('education', {})
         self.education.set_data(education_data)
+        
+        # Populate personal details
+        personal_details_data = resume_data.get('personal_details', {})
+        self.personal_details.set_data(personal_details_data)
         
         # Populate work experiences
         work_experiences = resume_data.get('work_experience', [])
@@ -768,7 +866,8 @@ class ResumeGeneratorApp(QMainWindow):
             'skills': skills_list,
             'work_experience': work_experiences,
             'projects': projects,
-            'education': self.education.get_data()
+            'education': self.education.get_data(),
+            'personal_details': self.personal_details.get_data()
         }
     
     def generate_pdf(self):

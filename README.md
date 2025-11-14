@@ -21,7 +21,8 @@ A PyQt5-based desktop application for creating professional resumes in PDF forma
   - Projects
   - Skills
   - Objective
-  - Education
+  - Education (with year of study)
+  - Personal Details (ID, passport, nationality, languages)
 - **Two-column design**: 65% main content, 35% sidebar for optimal readability
 - **Professional styling**: Consistent spacing, fonts, and colors
 - **Skills alignment**: Two-column table layout for perfect skill presentation
@@ -67,6 +68,26 @@ python main.py
 **Sample Data:**
 - Load `sample_resume_data.json` to see example formatting
 - Use the sample as a template for your own resume
+- Sample includes all available fields with example values
+
+## Available Form Fields
+
+### Personal Information
+- Full Name, Professional Title
+- Email, Phone, Location
+- LinkedIn, Twitter, GitHub profiles
+
+### Professional Content
+- **Objective**: Brief professional summary
+- **Skills**: Technical and soft skills (multiple formats supported)
+- **Work Experience**: Multiple positions with descriptions
+- **Projects**: Personal and professional projects
+
+### Academic & Personal Details
+- **Education**: Degree, institution, dates, year of study, relevant courses
+- **Personal Details**: ID number, passport, nationality, languages
+
+All fields support save/load functionality and are professionally formatted in the PDF output.
 
 ## Project Structure
 
@@ -79,6 +100,7 @@ resume_gen/
 ├── tests/                     # Test files
 │   ├── test_layout.py         # Layout testing
 │   ├── test_json.py           # JSON save/load testing
+│   ├── test_new_fields.py     # New fields functionality testing
 │   └── other test files...
 └── venv/                      # Virtual environment
 ```
@@ -132,6 +154,32 @@ The application accepts resume data with the following structure:
 }
 ```
 
+### Education
+```json
+{
+  "education": {
+    "degree": "Bachelor of Science in Computer Science",
+    "institution": "University of Technology",
+    "start_date": "Sep 2018",
+    "end_date": "May 2022",
+    "year_of_study": "Graduated",
+    "courses": ["Data Structures", "Algorithms", "Software Engineering"]
+  }
+}
+```
+
+### Personal Details
+```json
+{
+  "personal_details": {
+    "id_number": "1234567890123",
+    "passport_number": "ABC123456",
+    "nationality": "American",
+    "languages": ["English", "Spanish", "French"]
+  }
+}
+```
+
 ## Technical Details
 
 ### Dependencies
@@ -162,6 +210,7 @@ The application uses ReportLab to generate professional PDFs with:
 cd tests/
 python test_layout.py      # Test PDF layout
 python test_json.py        # Test save/load functionality
+python test_new_fields.py  # Test new fields (education year, personal details)
 ```
 
 ### Layout Development History
@@ -171,6 +220,21 @@ The application went through several layout refinements:
 3. **Section styling**: Added underlined section titles using HTML tags
 4. **Skills optimization**: Implemented table-based alignment to prevent overflow
 5. **Margin tuning**: Adjusted spacing for better visual hierarchy
+6. **New fields addition**: Added year of study to education and personal details section
+
+## New Features (v2.1)
+
+### Education Enhancements
+- **Year of Study**: Added field to specify current academic status
+  - Examples: "1st Year", "Final Year", "Graduated", "Master's Student"
+  - Appears in PDF below institution dates
+
+### Personal Details Section
+- **ID Number**: National identification number field
+- **Passport Number**: Passport identification field  
+- **Nationality**: Citizenship information
+- **Languages**: Multiple language support (comma or newline separated)
+- **PDF Location**: Appears in right column after education section
 
 ## Troubleshooting
 
@@ -197,4 +261,4 @@ This project is open source and available for personal and professional use.
 
 ---
 
-*Resume Generator v2.0 - Professional PDF resumes made simple.*
+*Resume Generator v2.1 - Professional PDF resumes with comprehensive personal details.*
